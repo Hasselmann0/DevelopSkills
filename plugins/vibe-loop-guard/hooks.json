@@ -1,0 +1,17 @@
+{
+  "vibe-security-push-gate": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./scripts/security-push-gate.js",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

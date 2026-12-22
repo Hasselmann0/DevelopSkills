@@ -1,0 +1,71 @@
+# Template genérico de Pipeline CI/CD (GitHub Actions)
+# Adapte os comandos de build/lint/test para a sua stack (.NET, Node/TS, Python, Java, etc.)
+
+name: CI/CD — Quality & Controlled Deploy
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ci-validate:
+    name: Build, Lint & Testes Automatizados
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout do repositório
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # Exemplo para Node.js / Front-end (troque ou adicione setup-dotnet, setup-python, etc.)
+      - name: Configurar runtime
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Lint e checagem de tipos
+        run: npm run lint
+
+      - name: Build de produção
+        run: npm run build
+
+      - name: Testes automatizados
+        run: npm test
+
+      - name: Auditoria rápida de dependências
+        run: npm audit --audit-level=high
+
+  cd-deploy:
+    name: Deploy Controlado (somente main validada)
+    needs: ci-validate
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: production
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Acionar deploy
+        env:
+          DEPLOY_HOOK_URL: ${{ secrets.DEPLOY_HOOK_URL }}
+        run: |
+          echo "Substitua este passo pelo seu deploy (Docker, Render, Cloudflare, Vercel, Azure, AWS...)"
+          # Exemplo seguro (secret via env, nunca interpolado direto no shell):
+          # curl -fsS -X POST "$DEPLOY_HOOK_URL"

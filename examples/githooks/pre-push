@@ -1,0 +1,13 @@
+#!/bin/sh
+# Vibe-Loop Security Push Gate (Git Hook nativo — funciona com Codex CLI, Cursor, Windsurf e terminal)
+# Copie este arquivo para .git/hooks/pre-push (ou configure `git config core.hooksPath .githooks`)
+# e ajuste o caminho abaixo para onde você salvou o `security-push-gate.js`.
+
+SCRIPT_PATH="$HOME/.vibe-loop/security-push-gate.js"
+
+if [ ! -f "$SCRIPT_PATH" ]; then
+  echo "BLOQUEADO (vibe-loop-guard): Script não encontrado em $SCRIPT_PATH" >&2
+  exit 1
+fi
+
+node "$SCRIPT_PATH" --git-hook
