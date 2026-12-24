@@ -6,7 +6,7 @@ description: >-
   alterar ou adicionar uma nova feature em um código já pronto: faz auditoria de
   impacto na base atual, passa pelo Paper.design via MCP quando houver UI (3
   opções para novo / Antes vs. Depois lado a lado para existente) e gera um
-  plano de tasks atômicas com Tier/Effort (flash vs. critico) para execução
+  plano de tasks atômicas com Tier/Effort em 3 níveis (simples, medio, critico) para execução
   controlada antes de editar o código.
 ---
 
@@ -49,7 +49,7 @@ Assim que o usuário descrever a mudança ou nova feature:
 Se a demanda criar ou alterar qualquer elemento visual, layout, cor, tipografia ou componente de tela:
 
 1. **NÃO edite código de UI ainda.** Todo refinamento estético acontece primeiro no canvas do **Paper.design via MCP** para economizar tokens e evitar retrabalho em código.
-2. **Delegue para um Subagente de Design (`flash`)** com contexto mínimo (apenas os Design Tokens do projeto + descrição da tela/componente alvo):
+2. **Delegue para um Subagente de Design (`simples` / `Gemini Helium (Medium)`)** com contexto mínimo (apenas os Design Tokens do projeto + descrição da tela/componente alvo):
    - **Regra 1 — Criação Nova (tela/componente que ainda não existe):**
      Gerar obrigatoriamente **3 opções distintas e coerentes** dentro do escopo visual/Design System do projeto (`Opção 1`, `Opção 2`, `Opção 3`).
    - **Regra 2 — Alteração em Algo Existente:**
@@ -75,9 +75,10 @@ Com o alinhamento (e design, se houver) aprovado, crie o arquivo `CHANGES/FEAT-X
 3. **Lista de Tasks em Zero-Break Order:**
    Use cabeçalho com checkbox (`### [ ] TASK-01: Título curto`). O projeto **DEVE compilar e manter testes existentes verdes ao final de cada task individual**.
    Toda task deve conter exatamente estes **6 blocos**:
-   - ⚡ **Tier / Effort Sugerido:** `[flash | critico]` — justificativa em 1 linha:
-     - `flash` *(modelo leve/rápido)*: `Enums`, DTOs, boilerplate, CRUDs bem especificados, ajustes padronizados, **sincronização única do design aprovado → Código/Design Tokens**, testes unitários diretos.
-     - `critico` *(modelo principal / raciocínio alto)*: Migrations/regras sensíveis com dados existentes, motores de negócio/concorrência, refatorações estruturais complexas, Code Review (`agent_reviewer`) e auditoria de segurança (`agent_security`).
+   - ⚡ **Tier / Effort Sugerido:** `[simples | medio | critico]` — justificativa em 1 linha:
+     - `simples` *(`Gemini Helium (Medium)` / modelo econômico)*: `Enums`, DTOs, boilerplate, CRUDs bem especificados, ajustes padronizados, **sincronização única do design aprovado → Código/Design Tokens**, testes unitários diretos.
+     - `medio` *(`Gemini Helium (High)` / modelo intermediário)*: Regras de negócio padrão, validações compostas, integrações moderadas, ajustes de componentes com lógica/estado intermediário.
+     - `critico` *(`Gemini Neon (Medium)` / modelo avançado)*: Planejamento arquitetural, migrations/regras sensíveis com dados existentes, motores de negócio/concorrência, refatorações estruturais complexas, Code Review (`agent_reviewer`) e auditoria de segurança (`agent_security`).
    - 🎯 **Por quê (Didático — Nível Júnior):** 2 a 4 linhas explicando o papel da task e qual regressão/armadilha evitar no código existente.
    - 📍 **Arquivos a criar/editar:** caminhos reais verificados no workspace.
    - 💻 **Especificação Técnica & Código Base:** assinaturas, contratos, tokens CSS/tema (quando UI) e passos numerados exatos.

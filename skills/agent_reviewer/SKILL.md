@@ -103,7 +103,7 @@ Formate sua resposta sempre neste padrão:
    Agrupe os achados impeditivos em tarefas atômicas e compiláveis prontas para execução pelo subagente Desenvolvedor no loop Ping-Pong:
    - `ID`: `FIX-REV-01`, `FIX-REV-02`, ...
    - `Severidade`: `BLOCKER` ou `MAJOR`
-   - `Tier Sugerido`: `flash` (correções localizadas, renomeações, guards, testes diretos) ou `critico` (refatorações arquiteturais, desacoplamento de God Classes, bugs de domínio/concorrência/financeiro)
+   - `Tier Sugerido`: `simples` (`Gemini Helium (Medium)` — correções localizadas, renomeações, guards, testes diretos), `medio` (`Gemini Helium (High)` — lógica moderada, integrações ou refatorações de módulo único) ou `critico` (`Gemini Neon (Medium)` — refatorações arquiteturais, desacoplamento de God Classes, bugs de domínio/concorrência/financeiro)
    - `Arquivos`: caminhos exatos
    - `Correção Exata`: passo a passo objetivo do que alterar
    - `Critério de Aceite`: como provar na próxima rodada que o achado foi resolvido (incluindo build/testes)

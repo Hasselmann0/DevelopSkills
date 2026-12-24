@@ -1,6 +1,6 @@
 # Vibe-Loop Kit — Engenharia com Agentes de IA, Code Review, Segurança & CI/CD
 
-Kit pronto para estruturar o desenvolvimento de software assistido por IA em **6 fases controladas**: **planejamento antes do código**, **validação visual fora do repositório (Paper.design MCP)**, **roteamento de modelos por risco (`flash` vs. `critico`)**, **gate de Code Review em loop Ping-Pong (`agent_reviewer`)**, **gate de Segurança (`agent_security`) com trava determinística dupla no `git push`** e **pipeline de CI/CD**.
+Kit pronto para estruturar o desenvolvimento de software assistido por IA em **6 fases controladas**: **planejamento antes do código**, **validação visual fora do repositório (Paper.design MCP)**, **roteamento de modelos em 3 níveis (`simples` / `medio` / `critico`)**, **gate de Code Review em loop Ping-Pong (`agent_reviewer`)**, **gate de Segurança (`agent_security`) com trava determinística dupla no `git push`** e **pipeline de CI/CD**.
 
 Funciona com **Google Antigravity (Gemini)**, **Claude Code**, **OpenAI Codex CLI**, **Cursor**, **Windsurf** ou qualquer outro agente de código.
 
@@ -16,7 +16,7 @@ Funciona com **Google Antigravity (Gemini)**, **Claude Code**, **OpenAI Codex CL
 flowchart LR
     A["1. Triagem<br/>Agente_RoadMap (novo)<br/>agente-incrementador (existente)"] --> B["2. Design MCP<br/>Paper.design<br/>3 opções / Antes vs. Depois"]
     B --> C["3. Lote Humano<br/>1 a 3 tasks<br/>10-25 min"]
-    C --> D["4. Loop por Tier<br/>flash vs. critico<br/>Contexto isolado"]
+    C --> D["4. Loop por Tier<br/>simples • medio • critico<br/>Contexto isolado"]
     D --> E["5. Code Review<br/>agent_reviewer (somente leitura)<br/>Ping-Pong máx. 3 rodadas"]
     E --> F["6. AppSec + Hook Duplo<br/>agent_security (OWASP)<br/>Carimbos Review + Sec no HEAD"]
     F --> G["7. Pipeline CI/CD<br/>Build • Lint • Testes<br/>Deploy controlado"]
@@ -25,7 +25,7 @@ flowchart LR
 1. **Triagem Arquitetural:** em projeto novo entra a `Agente_RoadMap` (gera `REQUISITOS_MVP.md` e `ROADMAP.md` em ordem de compilação); em projeto existente entra a `agente-incrementador` (auditoria de impacto somente leitura + plano `CHANGES/FEAT-XXX.md`).
 2. **Design antes do código *(opcional, com MCP visual)*:** em vez de ficar chutando CSS no código, um subagente leve gera **3 opções** (tela nova) ou **Antes vs. Depois lado a lado** (tela existente) e só sincroniza **1 única vez** para os Design Tokens após sua aprovação.
 3. **Seleção humana de lotes:** você escolhe quais tasks executar (ex.: `TASK-01` a `TASK-03`), ou quais prefere fazer manualmente.
-4. **Execução com roteamento de Tier & contexto isolado:** cada task roda em subagente limpo no modelo proporcional ao risco (`flash` para CRUD/DTO/sync de UI; `critico` para domínio complexo, migrations e auth), com **auto-escalonamento** após 2 falhas no build.
+4. **Execução com roteamento de Tier em 3 níveis & contexto isolado:** cada task roda em subagente limpo no modelo proporcional ao risco (`simples` para boilerplate/CRUD/DTO/sync de UI; `medio` para regras de negócio e integrações intermediárias; `critico` para planejamento, domínio complexo, migrations e auth), com **auto-escalonamento** progressivo (`simples` → `medio` → `critico`) após 2 falhas no build.
 5. **Gate de Code Review em Loop Ping-Pong (`agent_reviewer`):** um subagente **somente leitura** revisa o `git diff` inteiro em 6 pilares (Clean Code, SOLID, desacoplamento, aderência arquitetural, DRY/KISS/YAGNI, performance e testes). Se houver `BLOCKER` ou `MAJOR`, devolve tarefas `FIX-REV-XX` ao subagente Desenvolvedor até zerar (**limite de 3 rodadas** antes de escalar ao humano) e grava `.git/vibe-review-approved.json`.
 6. **Gate de Segurança (`agent_security`) + Trava Dupla no `git push`:** um subagente auditor isolado checa 10 pilares OWASP/CWE sobre o código já refatorado e grava `.git/vibe-security-approved.json` com `0` Críticas e `0` Altas. Um hook determinístico bloqueia qualquer `git push` sem **ambos os carimbos válidos para o hash exato do `HEAD` atual** — qualquer novo commit invalida os carimbos automaticamente.
 7. **Fechamento na Pipeline CI/CD:** depois que o push sobe validado localmente, a pipeline executa build, lint, testes automatizados e libera o deploy controlado.
@@ -233,14 +233,15 @@ Copy-Item -Force ".\examples\githooks\pre-push" "$HOME\.vibe-loop\githooks\pre-p
 
 ---
 
-## Equivalência de Tiers (`flash` vs. `critico`) por Provedor
+## Equivalência de Tiers em 3 Níveis (`simples` / `medio` / `critico`) por Provedor
 
-A ideia central do `vibe-loop` é **não usar o modelo mais caro para CRUD/boilerplate** e **não economizar modelo em Code Review, segurança, concorrência ou regras críticas**:
+A ideia central do `vibe-loop` é **usar o modelo econômico em tarefas simples**, **um modelo intermediário em tarefas médias** e **reservar o modelo de raciocínio avançado para planejamento, domínio crítico, Code Review e segurança**:
 
 | Tier na Task | Quando usar | Antigravity (Gemini) | Claude Code | OpenAI Codex |
 | :--- | :--- | :--- | :--- | :--- |
-| **`flash`** | Enums, DTOs, CRUDs, sync de UI aprovada, testes diretos, `FIX-REV` localizados | `Gemini Flash` | `Claude Haiku` / `Sonnet` | Modelo leve / esforço baixo |
-| **`critico`** | Domínio complexo, migrations, auth/JWT, `agent_reviewer`, `agent_security` | `inherit` (melhor modelo High) | `Claude Opus` / `Sonnet Thinking` | Modelo principal / raciocínio alto |
+| **`simples`** | Enums, DTOs, CRUDs, sync de UI aprovada, Paper MCP, testes diretos, `FIX-REV` simples | `Gemini Helium (Medium)` | `Claude Haiku` | Modelo leve / esforço baixo |
+| **`medio`** | Regras de negócio padrão, validações compostas, integrações moderadas, estado/lógica intermediária | `Gemini Helium (High)` | `Claude Sonnet` | Modelo padrão / esforço médio |
+| **`critico`** | Planejamento (Fase 1), domínio complexo, migrations, auth/JWT, `agent_reviewer`, `agent_security` | `Gemini Neon (Medium)` | `Claude Opus` / `Sonnet Thinking` | Modelo principal / raciocínio alto |
 
 *(Se o seu agente não trocar de modelo automaticamente em subagentes, mantenha o mesmo princípio: rode tasks simples em sessão rápida e abra uma sessão limpa no modelo mais forte para tasks `critico`, `agent_reviewer` e `agent_security`.)*
 

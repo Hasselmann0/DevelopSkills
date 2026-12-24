@@ -4,13 +4,13 @@ Estas diretrizes aplicam-se a projetos de desenvolvimento de software no workspa
 
 ## 1. Política Visual via Paper.design MCP (Economia de Tokens)
 Sempre que houver criação ou alteração visual/estética de telas, layouts ou componentes de UI (quando o MCP visual estiver ativo):
-- **Não itere visual direto no código.** Faça primeiro a exploração visual no canvas do **Paper.design via MCP** usando um subagente leve (`flash`), atuando apenas no artboard/seleção alvo (nunca leia o documento inteiro).
+- **Não itere visual direto no código.** Faça primeiro a exploração visual no canvas do **Paper.design via MCP** usando um subagente leve (`simples` / `Gemini Helium (Medium)`), atuando apenas no artboard/seleção alvo (nunca leia o documento inteiro).
 - **Criação Nova (algo que ainda não existe):** gere obrigatoriamente **3 opções distintas e coerentes** dentro do escopo visual / Design Tokens do projeto (`Opção 1`, `Opção 2`, `Opção 3`) e pause aguardando a escolha do usuário.
 - **Alteração em Algo Existente:** monte obrigatoriamente um comparativo **Antes vs. Depois lado a lado** (`Atual (Antes)` | `Proposta A` | `Proposta B` | `Proposta C`) e pause aguardando a escolha do usuário.
 - **Sincronização Única:** somente após a aprovação visual no canvas, aplique o resultado **uma única vez** no código (priorizando Design Tokens como `tokens.css` / `theme.ts`).
 
 ## 2. Gates Obrigatórios Pré-Push (Code Review → Segurança)
-Antes de executar qualquer `git push` (especialmente para `main`/`master` ou produção), são obrigatórios **dois gates em sequência**, ambos rodando preferencialmente em **subagente isolado no modelo principal (Tier `critico`)** sobre o `git diff` completo:
+Antes de executar qualquer `git push` (especialmente para `main`/`master` ou produção), são obrigatórios **dois gates em sequência**, ambos rodando preferencialmente em **subagente isolado no Tier `critico` (`Gemini Neon (Medium)`)** sobre o `git diff` completo:
 
 ### 2.1. Gate de Code Review (`agent_reviewer` — roda PRIMEIRO em Loop Ping-Pong)
 - Audite o `git diff` completo com a skill `agent_reviewer` em **subagente somente leitura** (Clean Code, SOLID, desacoplamento, aderência arquitetural, pragmatismo DRY/KISS/YAGNI, performance óbvia e qualidade de testes).

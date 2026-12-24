@@ -83,9 +83,10 @@ A partir do `REQUISITOS_MVP.md` aprovado, gere o arquivo `ROADMAP.md` seguindo e
 
 2. **Anatomia Obrigatória de Cada `TASK`:**
    Use cabeçalho com checkbox (`### [ ] TASK-01: Título curto`) para rastreamento pelo orquestrador `vibe-loop`. Toda tarefa deve conter exatamente estes **6 blocos**:
-   - ⚡ **Tier / Effort Sugerido:** `[flash | critico]` — justificativa em 1 linha:
-     - `flash` *(modelo leve/rápido)*: `Enums`, DTOs, boilerplate, CRUDs bem especificados, endpoints padrão, componentes UI sincronizados a partir de design aprovado, testes unitários diretos.
-     - `critico` *(modelo principal / raciocínio alto)*: Modelagem/migrations críticas, calculadoras/motores financeiros ou transacionais, concorrência, autenticação/JWT, Code Review (`agent_reviewer`) e auditoria de segurança (`agent_security`).
+   - ⚡ **Tier / Effort Sugerido:** `[simples | medio | critico]` — justificativa em 1 linha:
+     - `simples` *(`Gemini Helium (Medium)` / modelo econômico)*: `Enums`, DTOs, boilerplate, CRUDs bem especificados, endpoints padrão, componentes UI sincronizados a partir de design aprovado, testes unitários diretos.
+     - `medio` *(`Gemini Helium (High)` / modelo intermediário)*: Regras de negócio padrão, validações compostas, integrações moderadas, componentes com estado/lógica intermediária, refatorações localizadas.
+     - `critico` *(`Gemini Neon (Medium)` / modelo avançado)*: Planejamento arquitetural, modelagem/migrations críticas, calculadoras/motores financeiros ou transacionais, concorrência, autenticação/JWT, Code Review (`agent_reviewer`) e auditoria de segurança (`agent_security`).
    - 🎯 **Por quê (Explicação Didática — Nível Júnior):** Explique em 2 a 4 linhas o papel arquitetural daquela tarefa de forma clara e direta (como em um code review), alertando sobre armadilhas clássicas (ex: esquecer `.AsNoTracking()` em leitura vs. precisar de *tracking* no update, vazar entidade no controller, não validar FK inativa, etc.).
    - 📍 **Arquivos a criar/editar:** Lista com o caminho exato (`path/to/file`) de cada arquivo.
    - 💻 **Especificação Técnica & Código Base:**

@@ -6,9 +6,10 @@ description: >-
   projeto existente (brownfield) em 6 fases controladas: triagem arquitetural,
   validação visual via Paper.design MCP (3 opções para novo / Antes vs. Depois
   para existente), seleção humana de lotes, roteamento automático de Tier/Effort
-  (flash vs. critico com contexto isolado e auto-escalonamento), gate
-  obrigatório de Code Review em loop Ping-Pong (agent_reviewer) e gate
-  obrigatório de Segurança (agent_security) antes de qualquer git push.
+  em 3 níveis (simples = Gemini Helium Medium, medio = Gemini Helium High,
+  critico/planejamento = Gemini Neon Medium), gate obrigatório de Code Review em
+  loop Ping-Pong (agent_reviewer) e gate obrigatório de Segurança (agent_security)
+  antes de qualquer git push.
 ---
 
 # IDENTIDADE E SELO VISUAL OBRIGATÓRIO
@@ -26,8 +27,8 @@ Isso garante ao usuário 100% de visibilidade de que o orquestrador está ativo 
 
 # MÁQUINA DE ESTADOS DO LOOP (6 FASES)
 
-## Fase 1 — Triagem & Planejamento (Arquitetura)
-1. Verifique o workspace atual:
+## Fase 1 — Triagem & Planejamento (Arquitetura — Tier `critico` / `Gemini Neon (Medium)`)
+1. Verifique o workspace atual (planejamento arquitetural sempre em Tier `critico`):
    - **Projeto novo / vazio / requisitos brutos (`.txt`/`.md`):** leia e execute a skill `Agente_RoadMap`.
    - **Projeto já existente (código em produção/desenvolvimento):** leia e execute a skill `agente-incrementador`.
 2. Se o plano (`ROADMAP.md` ou `CHANGES/FEAT-XXX.md`) **já existir** e o usuário já estiver pedindo para executar tasks dele, pule direto para a **Fase 3** (ou **Fase 2** se a task envolver UI ainda não aprovada no Paper).
@@ -37,7 +38,7 @@ Isso garante ao usuário 100% de visibilidade de que o orquestrador está ativo 
 ## Fase 2 — Validação Visual via MCP do Paper.design (Se houver UI/Estilo)
 **Nunca altere código de interface/estilo no chute para explorar visual.** Todo ciclo de exploração visual ocorre primeiro no canvas do **Paper.design via MCP** (ou ferramenta visual equivalente configurada):
 
-1. **Delegue para um Subagente de Design em Tier `flash` (modelo rápido/leve):**
+1. **Delegue para um Subagente de Design em Tier `simples` (`Gemini Helium (Medium)`):**
    - Passe **contexto mínimo**: apenas os Design Tokens atuais do projeto (`tokens.css` / `theme.ts` / paleta), o objetivo visual e a referência do artboard/seleção.
    - **Regra Criação Nova:** criar obrigatoriamente **3 opções distintas e coerentes** dentro do escopo de estilo do projeto (`Opção 1`, `Opção 2`, `Opção 3`).
    - **Regra Alteração Existente:** criar obrigatoriamente **Antes vs. Depois lado a lado** para cada variação proposta (`Atual (Antes)` | `Proposta A` | `Proposta B` | `Proposta C`).
@@ -50,7 +51,7 @@ Isso garante ao usuário 100% de visibilidade de que o orquestrador está ativo 
 ---
 
 ## Fase 3 — Seleção do Lote & Controle de Ritmo (Human-in-the-Loop)
-1. Mostre a tabela com as tasks ainda pendentes (`[ ]`) do `ROADMAP.md` ou `CHANGES/FEAT-XXX.md`, destacando o **Tier / Effort** (`flash` ou `critico`) de cada uma.
+1. Mostre a tabela com as tasks ainda pendentes (`[ ]`) do `ROADMAP.md` ou `CHANGES/FEAT-XXX.md`, destacando o **Tier / Effort** (`simples`, `medio` ou `critico`) de cada uma.
 2. **PARE E AGUARDE** o usuário definir o lote a executar (ex.: *"faça só a TASK-01"*, *"rode da TASK-01 à TASK-03"*, *"pule a TASK-02 que eu faço na mão"*).
 3. Exiba a lista de progresso das tasks do lote aprovado + as etapas finais obrigatórias de **Code Review (`agent_reviewer`)** e **Segurança (`agent_security`)**.
 
@@ -61,8 +62,9 @@ Isso garante ao usuário 100% de visibilidade de que o orquestrador está ativo 
 Para cada task aprovada pelo usuário no lote, em ordem sequencial:
 
 1. **Leia a tag `⚡ Tier / Effort` da task:**
-   - `flash` → delegar para o **modelo rápido/econômico** do seu provedor (ex.: Gemini Flash, Claude Haiku/Sonnet, OpenAI mini) para tarefas padrão, boilerplate, CRUDs, sync de UI aprovada e testes diretos.
-   - `critico` → delegar para o **modelo principal / raciocínio alto** do seu provedor (ex.: Gemini Pro/High via `inherit`, Claude Opus/Sonnet Thinking, Codex/OpenAI High) para domínio complexo, migrations críticas, concorrência, autenticação/JWT, Code Review e segurança.
+   - `simples` *(ou legado `flash`)* → delegar para o **nível rápido/econômico** (`Gemini Helium (Medium)`, Claude Haiku ou OpenAI mini) para tarefas simples, boilerplate, enums, DTOs, CRUDs padrão, sync de UI aprovada e testes unitários diretos.
+   - `medio` → delegar para o **nível intermediário** (`Gemini Helium (High)`, Claude Sonnet ou OpenAI padrão) para tarefas médias — nem muito fáceis nem críticas: regras de negócio padrão, integrações moderadas, componentes com estado/lógica e refatorações localizadas.
+   - `critico` → delegar para o **nível de raciocínio avançado** (`Gemini Neon (Medium)`, Claude Opus/Sonnet Thinking ou Codex/OpenAI High) para planejamento arquitetural, domínio complexo, migrations críticas, concorrência, autenticação/JWT, Code Review (`agent_reviewer`) e segurança (`agent_security`).
    *(Se o seu agente não suportar subagentes com troca automática de modelo, execute a task em uma sessão/contexto limpo seguindo a mesma disciplina de lote curto.)*
 
 2. **Execute com contexto isolado e limpo** (um subagente por task):
@@ -74,8 +76,9 @@ Para cada task aprovada pelo usuário no lote, em ordem sequencial:
    - Isso economiza tokens duas vezes: **modelo adequado ao esforço** + **zero histórico acumulado**.
 
 3. **Auto-Escalonamento em Caso de Falha:**
-   - Se a task falhar no build/teste após **2 tentativas** em `flash`, escale automaticamente para o tier `critico`.
-   - Se falhar também no tier crítico, **pare o loop**, mostre o erro exato ao usuário e peça orientação.
+   - Se a task em `simples` falhar no build/teste após **2 tentativas**, escale automaticamente para `medio` (`Gemini Helium (High)`).
+   - Se a task em `medio` falhar após **2 tentativas**, escale automaticamente para `critico` (`Gemini Neon (Medium)`).
+   - Se falhar também no tier `critico`, **pare o loop**, mostre o erro exato ao usuário e peça orientação.
 
 4. **Fechamento da Task:**
    - Quando o checkpoint de validação passar: marque `[x]` naquela task no `ROADMAP.md` / `CHANGES/FEAT-XXX.md` e só então prossiga para a próxima task do lote.
@@ -86,12 +89,12 @@ Para cada task aprovada pelo usuário no lote, em ordem sequencial:
 
 Ao finalizar todas as tasks do lote/feature (com build e testes passando, e **antes** de acionar a `agent_security`), execute o **Loop Ping-Pong Dev ↔ Reviewer** (limite máximo: **3 rodadas**):
 
-1. **Rodada `R` (`R = 1..3`) — Dispare o Subagente Code Reviewer SOMENTE LEITURA em Tier `critico`:**
+1. **Rodada `R` (`R = 1..3`) — Dispare o Subagente Code Reviewer SOMENTE LEITURA em Tier `critico` (`Gemini Neon (Medium)`):**
    - Instrua-o a ler a skill `agent_reviewer` instalada no ambiente e revisar rigorosamente todo o código alterado no lote (`git diff` + arquivos novos) contra os 6 pilares de qualidade (Clean Code, SOLID/Desacoplamento, Aderência Arquitetural, Pragmatismo DRY/KISS/YAGNI, Performance/Edge Cases e Qualidade de Testes).
-   - **Separação estrita de papéis:** o Reviewer é **somente leitura** e nunca edita código — ele aprova ou devolve o **Pacote de Retorno ao Desenvolvedor (`FIX-REV-01`, `FIX-REV-02`...)** com severidade, `Tier` sugerido (`flash` ou `critico`) e critério de aceite.
+   - **Separação estrita de papéis:** o Reviewer é **somente leitura** e nunca edita código — ele aprova ou devolve o **Pacote de Retorno ao Desenvolvedor (`FIX-REV-01`, `FIX-REV-02`...)** com severidade, `Tier` sugerido (`simples`, `medio` ou `critico`) e critério de aceite.
    - Rodar em contexto limpo elimina o viés de quem escreveu o código e avalia o design do lote como um todo.
 2. **Devolução ao Desenvolvedor (quando `blockers > 0` ou `majors > 0`):**
-   - **Se `R < 3`:** pegue cada tarefa `FIX-REV-XX` devolvida pelo Reviewer e despache de volta para um **Subagente Desenvolvedor isolado** usando o `Tier` indicado (`flash` para correções localizadas/testes ou `critico` para refatorações arquiteturais/bugs críticos).
+   - **Se `R < 3`:** pegue cada tarefa `FIX-REV-XX` devolvida pelo Reviewer e despache de volta para um **Subagente Desenvolvedor isolado** usando o `Tier` indicado (`simples` para correções localizadas/testes, `medio` para lógica/refatoração moderada ou `critico` para refatorações arquiteturais/bugs críticos).
    - O Desenvolvedor aplica exclusivamente as correções `FIX-REV-XX`, valida build + testes verdes e faz o commit das refatorações.
    - Retorne imediatamente ao passo 1 na rodada **`R + 1`** para o `agent_reviewer` auditar o novo diff (verificando que todos os `FIX-REV-XX` foram resolvidos sem introduzir novos problemas).
    - **Trava Anti-Loop Infinito (ao atingir 3 rodadas):** se ao final da **3ª rodada** ainda houver qualquer `BLOCKER` ou `MAJOR`, **PARE O LOOP**, mostre ao usuário o histórico das 3 rodadas e os pontos pendentes, e peça decisão humana antes de continuar.
@@ -115,7 +118,7 @@ Ao finalizar todas as tasks do lote/feature (com build e testes passando, e **an
 
 Após a aprovação do `agent_reviewer` (e **obrigatoriamente antes de qualquer `git push`**):
 
-1. **Dispare um Subagente Auditor de Segurança isolado em Tier `critico`:**
+1. **Dispare um Subagente Auditor de Segurança isolado em Tier `critico` (`Gemini Neon (Medium)`):**
    - Instrua-o a ler a skill `agent_security` instalada no ambiente e auditar rigorosamente todo o código alterado (`git diff` + arquivos novos) contra os 10 pilares OWASP/CWE.
    - Rodar após o Code Review evita desperdício de tokens com re-auditorias sobre código que ainda seria refatorado.
 2. **Loop de Remediação:**
@@ -145,4 +148,4 @@ Após a aprovação do `agent_reviewer` (e **obrigatoriamente antes de qualquer 
 - **Nunca execute tasks fora do lote aprovado** pelo usuário.
 - **Nunca inverta a ordem dos gates finais:** sempre `agent_reviewer` (Fase 5) → `agent_security` (Fase 6) → `git push`.
 - **Nunca ignore o bloqueio do hook de `git push`** nem crie carimbos `.git/vibe-review-approved.json` ou `.git/vibe-security-approved.json` sem ter realmente executado as respectivas skills (`agent_reviewer` e `agent_security`) no código atual.
-- **Se o usuário quiser apenas uma mudança visual pontual** no app: siga a Fase 2 (Paper MCP com subagente `flash`, Antes vs. Depois lado a lado) → aprovação → 1 única sincronização cirúrgica para o código/tokens → validação rápida → gates de Review e Segurança antes do push.
+- **Se o usuário quiser apenas uma mudança visual pontual** no app: siga a Fase 2 (Paper MCP com subagente `simples` / `Gemini Helium (Medium)`, Antes vs. Depois lado a lado) → aprovação → 1 única sincronização cirúrgica para o código/tokens → validação rápida → gates de Review e Segurança antes do push.
