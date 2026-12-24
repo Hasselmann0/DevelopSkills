@@ -85,7 +85,7 @@ A partir do `REQUISITOS_MVP.md` aprovado, gere o arquivo `ROADMAP.md` seguindo e
    Use cabeçalho com checkbox (`### [ ] TASK-01: Título curto`) para rastreamento pelo orquestrador `vibe-loop`. Toda tarefa deve conter exatamente estes **6 blocos**:
    - ⚡ **Tier / Effort Sugerido:** `[flash | critico]` — justificativa em 1 linha:
      - `flash` *(modelo leve/rápido)*: `Enums`, DTOs, boilerplate, CRUDs bem especificados, endpoints padrão, componentes UI sincronizados a partir de design aprovado, testes unitários diretos.
-     - `critico` *(modelo principal / raciocínio alto)*: Modelagem/migrations críticas, calculadoras/motores financeiros ou transacionais, concorrência, autenticação/JWT, segurança e auditoria final (`agent_security`).
+     - `critico` *(modelo principal / raciocínio alto)*: Modelagem/migrations críticas, calculadoras/motores financeiros ou transacionais, concorrência, autenticação/JWT, Code Review (`agent_reviewer`) e auditoria de segurança (`agent_security`).
    - 🎯 **Por quê (Explicação Didática — Nível Júnior):** Explique em 2 a 4 linhas o papel arquitetural daquela tarefa de forma clara e direta (como em um code review), alertando sobre armadilhas clássicas (ex: esquecer `.AsNoTracking()` em leitura vs. precisar de *tracking* no update, vazar entidade no controller, não validar FK inativa, etc.).
    - 📍 **Arquivos a criar/editar:** Lista com o caminho exato (`path/to/file`) de cada arquivo.
    - 💻 **Especificação Técnica & Código Base:**
@@ -95,8 +95,10 @@ A partir do `REQUISITOS_MVP.md` aprovado, gere o arquivo `ROADMAP.md` seguindo e
    - ✅ **Checkpoint de Validação:** O comando exato para rodar no terminal (`dotnet build`, `npm run build`, `pytest`, etc.) para provar que a tarefa funcionou.
    - 💾 **Git Commit:** O comando de commit semântico sugerido (`git commit -m "feat(escopo): descrição"`).
 
-3. **Task Final Obrigatória de Segurança (`TASK-SEC`):**
-   - Inclua sempre como última tarefa da Fase 1 uma `### [ ] TASK-SEC: Auditoria de Segurança Pré-Push (agent_security)` com Tier `critico`, exigindo revisão OWASP/CWE completa e emissão do carimbo `.git/vibe-security-approved.json` antes do `git push`.
+3. **Tasks Finais Obrigatórias de Qualidade e Segurança (`TASK-REV` → `TASK-SEC`):**
+   - Inclua sempre no final da Fase 1, nesta ordem exata:
+     1. `### [ ] TASK-REV: Code Review de Clean Code, SOLID e Desacoplamento (agent_reviewer)` com Tier `critico`, exigindo auditoria do `git diff` completo contra os 6 pilares de qualidade, zerando `BLOCKER` e `MAJOR`, e gravando o carimbo `.git/vibe-review-approved.json` para o `HEAD`.
+     2. `### [ ] TASK-SEC: Auditoria de Segurança Pré-Push (agent_security)` com Tier `critico`, exigindo revisão OWASP/CWE completa sobre o código já refatorado e emissão do carimbo `.git/vibe-security-approved.json` antes do `git push` para a `main`.
 
 4. **Prompt de Execução Controlada no Rodapé:**
    - Finalize o `ROADMAP.md` com um template de prompt pronto para acionar o orquestrador `vibe-loop` em lotes pequenos (1 a 3 tasks por vez), respeitando o Tier de cada task e garantindo revisão humana.

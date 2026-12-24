@@ -1,4 +1,4 @@
 {
   "name": "vibe-loop-guard",
-  "description": "Regras globais de design visual via Paper MCP (3 opções / Antes vs. Depois) e trava determinística de segurança (agent_security) antes de git push."
+  "description": "Regras globais de design visual via Paper MCP (3 opções / Antes vs. Depois) e travas determinísticas de Code Review (agent_reviewer) e Segurança (agent_security) antes de git push."
 }

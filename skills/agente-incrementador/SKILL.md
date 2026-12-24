@@ -77,14 +77,16 @@ Com o alinhamento (e design, se houver) aprovado, crie o arquivo `CHANGES/FEAT-X
    Toda task deve conter exatamente estes **6 blocos**:
    - ⚡ **Tier / Effort Sugerido:** `[flash | critico]` — justificativa em 1 linha:
      - `flash` *(modelo leve/rápido)*: `Enums`, DTOs, boilerplate, CRUDs bem especificados, ajustes padronizados, **sincronização única do design aprovado → Código/Design Tokens**, testes unitários diretos.
-     - `critico` *(modelo principal / raciocínio alto)*: Migrations/regras sensíveis com dados existentes, motores de negócio/concorrência, refatorações estruturais complexas e auditoria de segurança.
+     - `critico` *(modelo principal / raciocínio alto)*: Migrations/regras sensíveis com dados existentes, motores de negócio/concorrência, refatorações estruturais complexas, Code Review (`agent_reviewer`) e auditoria de segurança (`agent_security`).
    - 🎯 **Por quê (Didático — Nível Júnior):** 2 a 4 linhas explicando o papel da task e qual regressão/armadilha evitar no código existente.
    - 📍 **Arquivos a criar/editar:** caminhos reais verificados no workspace.
    - 💻 **Especificação Técnica & Código Base:** assinaturas, contratos, tokens CSS/tema (quando UI) e passos numerados exatos.
    - ✅ **Checkpoint de Validação:** comando exato de build + testes existentes + verificação da nova mudança.
    - 💾 **Git Commit:** sugestão em Conventional Commits (`feat(...)`, `fix(...)`, `refactor(...)`, `style(...)`).
-4. **Task Final Obrigatória (`### [ ] TASK-SEC: Auditoria de Segurança Pré-Push` — Tier `critico`):**
-   - Sempre incluir no final da feature: acionar `agent_security` sobre o `git diff` completo da feature, zerar vulnerabilidades Críticas/Altas e gravar o carimbo `.git/vibe-security-approved.json` para o hash `HEAD` antes do `git push`.
+4. **Tasks Finais Obrigatórias (`TASK-REV` → `TASK-SEC`, ambas Tier `critico`):**
+   - Sempre incluir no final da feature, nesta ordem exata:
+     1. `### [ ] TASK-REV: Code Review de Qualidade e Desacoplamento (agent_reviewer)` — acionar `agent_reviewer` sobre o `git diff` completo da feature, zerar achados `BLOCKER` e `MAJOR`, revalidar build/testes e gravar `.git/vibe-review-approved.json` para o hash `HEAD`.
+     2. `### [ ] TASK-SEC: Auditoria de Segurança Pré-Push (agent_security)` — acionar `agent_security` sobre o `git diff` completo já refatorado, zerar vulnerabilidades Críticas/Altas e gravar o carimbo `.git/vibe-security-approved.json` para o hash `HEAD` antes do `git push`.
 
 ---
 

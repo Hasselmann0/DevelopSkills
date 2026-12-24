@@ -1,55 +1,61 @@
-# Vibe-Loop Kit — Engenharia com Agentes de IA, Trava de Segurança & CI/CD
+# Vibe-Loop Kit — Engenharia com Agentes de IA, Code Review, Segurança & CI/CD
 
-Kit pronto para estruturar o desenvolvimento de software assistido por IA com **planejamento antes do código**, **validação visual fora do repositório (Paper.design MCP)**, **roteamento de modelos por risco (`flash` vs. `critico`)**, **trava determinística no `git push`** e **pipeline de CI/CD**.
+Kit pronto para estruturar o desenvolvimento de software assistido por IA em **6 fases controladas**: **planejamento antes do código**, **validação visual fora do repositório (Paper.design MCP)**, **roteamento de modelos por risco (`flash` vs. `critico`)**, **gate de Code Review em loop Ping-Pong (`agent_reviewer`)**, **gate de Segurança (`agent_security`) com trava determinística dupla no `git push`** e **pipeline de CI/CD**.
 
 Funciona com **Google Antigravity (Gemini)**, **Claude Code**, **OpenAI Codex CLI**, **Cursor**, **Windsurf** ou qualquer outro agente de código.
 
 <p align="center">
-  <img src="./assets/vibe-loop-flow.gif" alt="Fluxo completo Vibe-Loop + Security Gate + CI/CD" width="540" />
+  <img src="./assets/vibe-loop-flow.gif" alt="Fluxo completo Vibe-Loop + Quality & Security Gate + CI/CD" width="540" />
 </p>
 
 ---
 
-## Como o fluxo funciona
+## Como o fluxo funciona (6 Fases + CI/CD)
 
 ```mermaid
 flowchart LR
     A["1. Triagem<br/>Agente_RoadMap (novo)<br/>agente-incrementador (existente)"] --> B["2. Design MCP<br/>Paper.design<br/>3 opções / Antes vs. Depois"]
     B --> C["3. Lote Humano<br/>1 a 3 tasks<br/>10-25 min"]
     C --> D["4. Loop por Tier<br/>flash vs. critico<br/>Contexto isolado"]
-    D --> E["5. AppSec + Hook<br/>agent_security (OWASP)<br/>Carimbo HEAD no git push"]
-    E --> F["6. Pipeline CI/CD<br/>Build • Lint • Testes<br/>Deploy controlado"]
+    D --> E["5. Code Review<br/>agent_reviewer (somente leitura)<br/>Ping-Pong máx. 3 rodadas"]
+    E --> F["6. AppSec + Hook Duplo<br/>agent_security (OWASP)<br/>Carimbos Review + Sec no HEAD"]
+    F --> G["7. Pipeline CI/CD<br/>Build • Lint • Testes<br/>Deploy controlado"]
 ```
 
 1. **Triagem Arquitetural:** em projeto novo entra a `Agente_RoadMap` (gera `REQUISITOS_MVP.md` e `ROADMAP.md` em ordem de compilação); em projeto existente entra a `agente-incrementador` (auditoria de impacto somente leitura + plano `CHANGES/FEAT-XXX.md`).
 2. **Design antes do código *(opcional, com MCP visual)*:** em vez de ficar chutando CSS no código, um subagente leve gera **3 opções** (tela nova) ou **Antes vs. Depois lado a lado** (tela existente) e só sincroniza **1 única vez** para os Design Tokens após sua aprovação.
-3. **Execução em lotes curtos + roteamento de Tier:** você aprova o lote (ex.: `TASK-01` a `TASK-03`). Cada task roda com **contexto isolado** no modelo proporcional ao risco (`flash` para CRUD/DTO/sync de UI; `critico` para domínio complexo, migrations e auth), com **auto-escalonamento** após 2 falhas no build.
-4. **Trava determinística no `git push`:** um hook bloqueia qualquer `git push` se não existir `.git/vibe-security-approved.json` com o hash exato do `HEAD` atual e `0` vulnerabilidades Críticas/Altas auditadas pela `agent_security`. Qualquer novo commit invalida o carimbo automaticamente.
-5. **Fechamento na Pipeline CI/CD:** depois que o push sobe validado localmente, a pipeline executa build, lint, testes automatizados e libera o deploy controlado.
+3. **Seleção humana de lotes:** você escolhe quais tasks executar (ex.: `TASK-01` a `TASK-03`), ou quais prefere fazer manualmente.
+4. **Execução com roteamento de Tier & contexto isolado:** cada task roda em subagente limpo no modelo proporcional ao risco (`flash` para CRUD/DTO/sync de UI; `critico` para domínio complexo, migrations e auth), com **auto-escalonamento** após 2 falhas no build.
+5. **Gate de Code Review em Loop Ping-Pong (`agent_reviewer`):** um subagente **somente leitura** revisa o `git diff` inteiro em 6 pilares (Clean Code, SOLID, desacoplamento, aderência arquitetural, DRY/KISS/YAGNI, performance e testes). Se houver `BLOCKER` ou `MAJOR`, devolve tarefas `FIX-REV-XX` ao subagente Desenvolvedor até zerar (**limite de 3 rodadas** antes de escalar ao humano) e grava `.git/vibe-review-approved.json`.
+6. **Gate de Segurança (`agent_security`) + Trava Dupla no `git push`:** um subagente auditor isolado checa 10 pilares OWASP/CWE sobre o código já refatorado e grava `.git/vibe-security-approved.json` com `0` Críticas e `0` Altas. Um hook determinístico bloqueia qualquer `git push` sem **ambos os carimbos válidos para o hash exato do `HEAD` atual** — qualquer novo commit invalida os carimbos automaticamente.
+7. **Fechamento na Pipeline CI/CD:** depois que o push sobe validado localmente, a pipeline executa build, lint, testes automatizados e libera o deploy controlado.
 
 ---
 
 ## Estrutura do repositório
 
 ```text
-vibe-loop-kit/
+DevelopSkills/
 ├── assets/
-│   └── vibe-loop-flow.gif                            # GIF animado do fluxo completo
+│   └── vibe-loop-flow.gif                            # GIF animado do fluxo
 ├── skills/
-│   ├── vibe-loop/SKILL.md                            # Orquestrador mestre (5 fases)
+│   ├── vibe-loop/SKILL.md                            # Orquestrador mestre (6 fases)
 │   ├── Agente_RoadMap/SKILL.md                       # Planejamento Greenfield (Zero-Break Order)
 │   ├── agente-incrementador/SKILL.md                 # Evolução Brownfield (auditoria de impacto)
+│   ├── agent_reviewer/SKILL.md                       # Code Reviewer somente leitura (6 pilares + Ping-Pong)
 │   └── agent_security/SKILL.md                       # Auditor AppSec (10 pilares OWASP / CWE)
 ├── plugins/
 │   └── vibe-loop-guard/
 │       ├── plugin.json                               # Manifesto de plugin (Antigravity)
 │       ├── hooks.json                                # Hook PreToolUse (Antigravity)
-│       ├── rules/AGENTS.md                           # Regras globais (Paper MCP + Security Gate)
-│       └── scripts/security-push-gate.js             # Trava universal (Antigravity + Claude + Git Hook)
+│       ├── rules/AGENTS.md                           # Regras globais (Paper MCP + Review + Security Gates)
+│       └── scripts/
+│           ├── security-push-gate.js                 # Trava dupla universal (Antigravity + Claude + Git Hook)
+│           └── security-push-gate.test.js            # Suíte unitária zero-dependência (node:test)
 └── examples/
     ├── claude-code/settings.snippet.json             # Trecho pronto para ~/.claude/settings.json
     ├── githooks/pre-push                             # Hook Git nativo (Codex CLI / Cursor / Terminal)
-    └── github-actions/ci-cd-template.yml             # Template genérico de CI/CD
+    └── github-actions/ci-cd-template.yml             # Template genérico de CI/CD (least-privilege)
 ```
 
 ---
@@ -78,26 +84,26 @@ O Antigravity carrega skills e plugins automaticamente a partir da pasta `~/.gem
 
 #### Windows (PowerShell)
 ```powershell
-# 1. Instalar as 4 skills globalmente
+# 1. Instalar as 5 skills globalmente
 New-Item -ItemType Directory -Force -Path "$HOME\.gemini\config\skills" | Out-Null
 Copy-Item -Recurse -Force ".\skills\*" "$HOME\.gemini\config\skills\"
 
-# 2. Instalar o plugin com regras globais + hook PreToolUse de segurança
+# 2. Instalar o plugin com regras globais + hook PreToolUse (Code Review + Segurança)
 New-Item -ItemType Directory -Force -Path "$HOME\.gemini\config\plugins" | Out-Null
 Copy-Item -Recurse -Force ".\plugins\vibe-loop-guard" "$HOME\.gemini\config\plugins\vibe-loop-guard"
 ```
 
 #### macOS / Linux
 ```bash
-# 1. Instalar as 4 skills globalmente
+# 1. Instalar as 5 skills globalmente
 mkdir -p ~/.gemini/config/skills ~/.gemini/config/plugins
 cp -R ./skills/* ~/.gemini/config/skills/
 
-# 2. Instalar o plugin com regras globais + hook PreToolUse de segurança
+# 2. Instalar o plugin com regras globais + hook PreToolUse (Code Review + Segurança)
 cp -R ./plugins/vibe-loop-guard ~/.gemini/config/plugins/vibe-loop-guard
 ```
 
-Reinicie o Antigravity (ou abra uma nova conversa). O hook `PreToolUse` já passa a interceptar qualquer `git push` executado pelo agente automaticamente.
+Reinicie o Antigravity (ou abra uma nova conversa). O hook `PreToolUse` já passa a interceptar qualquer `git push` executado pelo agente exigindo ambos os carimbos (`agent_reviewer` + `agent_security`).
 
 ---
 
@@ -169,7 +175,7 @@ Mescle o bloco abaixo no seu `~/.claude/settings.json` (veja também [`examples/
 }
 ```
 
-O `security-push-gate.js` detecta automaticamente o payload do Claude Code (`tool_name === "Bash"`) e bloqueia o `git push` com `permissionDecision: "deny"` se o carimbo do commit atual não estiver aprovado.
+O `security-push-gate.js` detecta automaticamente o payload do Claude Code (`tool_name === "Bash"`) e bloqueia o `git push` com `permissionDecision: "deny"` se qualquer um dos dois carimbos do commit atual estiver ausente ou desatualizado.
 
 ---
 
@@ -215,7 +221,7 @@ Copy-Item -Force ".\examples\githooks\pre-push" "$HOME\.vibe-loop\githooks\pre-p
   git config --global core.hooksPath ~/.vibe-loop/githooks
   ```
 
-> **Dica:** O Git Hook nativo `pre-push` também funciona em conjunto com Antigravity ou Claude Code como camada extra de proteção — mesmo se você der `git push` manual fora do chat, ele valida o carimbo do `HEAD`.
+> **Dica:** O Git Hook nativo `pre-push` também funciona em conjunto com Antigravity ou Claude Code como camada extra de proteção — mesmo se você der `git push` manual fora do chat, ele valida os carimbos do `HEAD`. *(Como qualquer hook client-side pode ser ignorado com `--no-verify`, mantenha Branch Protection + CI/CD no servidor como camada complementar.)*
 
 ---
 
@@ -229,14 +235,14 @@ Copy-Item -Force ".\examples\githooks\pre-push" "$HOME\.vibe-loop\githooks\pre-p
 
 ## Equivalência de Tiers (`flash` vs. `critico`) por Provedor
 
-A ideia central do `vibe-loop` é **não usar o modelo mais caro para CRUD/boilerplate** e **não economizar modelo em segurança, concorrência ou regras críticas**:
+A ideia central do `vibe-loop` é **não usar o modelo mais caro para CRUD/boilerplate** e **não economizar modelo em Code Review, segurança, concorrência ou regras críticas**:
 
 | Tier na Task | Quando usar | Antigravity (Gemini) | Claude Code | OpenAI Codex |
 | :--- | :--- | :--- | :--- | :--- |
-| **`flash`** | Enums, DTOs, CRUDs, sync de UI aprovada, testes diretos | `Gemini Flash` | `Claude Haiku` / `Sonnet` | Modelo leve / esforço baixo |
-| **`critico`** | Domínio complexo, migrations, auth/JWT, concorrência, `agent_security` | `inherit` (melhor modelo High) | `Claude Opus` / `Sonnet Thinking` | Modelo principal / raciocínio alto |
+| **`flash`** | Enums, DTOs, CRUDs, sync de UI aprovada, testes diretos, `FIX-REV` localizados | `Gemini Flash` | `Claude Haiku` / `Sonnet` | Modelo leve / esforço baixo |
+| **`critico`** | Domínio complexo, migrations, auth/JWT, `agent_reviewer`, `agent_security` | `inherit` (melhor modelo High) | `Claude Opus` / `Sonnet Thinking` | Modelo principal / raciocínio alto |
 
-*(Se o seu agente não trocar de modelo automaticamente em subagentes, mantenha o mesmo princípio: rode tasks simples em sessão rápida e abra uma sessão limpa no modelo mais forte para tasks marcadas como `critico` e para a auditoria final da `agent_security`.)*
+*(Se o seu agente não trocar de modelo automaticamente em subagentes, mantenha o mesmo princípio: rode tasks simples em sessão rápida e abra uma sessão limpa no modelo mais forte para tasks `critico`, `agent_reviewer` e `agent_security`.)*
 
 ---
 
@@ -257,16 +263,16 @@ Rode o vibe-loop: quero adicionar [descreva a feature]. Faça primeiro a auditor
 Rode o vibe-loop: execute apenas da TASK-01 até a TASK-03 respeitando o Tier de cada task com contexto isolado, rode o checkpoint de build/testes de cada uma e pare para minha revisão.
 ```
 
-### Rodar a auditoria de segurança e liberar o `git push`
+### Rodar os gates finais (Code Review → Segurança) e liberar o `git push`
 ```text
-Rode a Fase 5 do vibe-loop: dispare a agent_security em contexto limpo sobre o git diff completo, corrija qualquer vulnerabilidade Crítica ou Alta e grave o carimbo .git/vibe-security-approved.json para o HEAD atual.
+Rode as Fases 5 e 6 do vibe-loop: primeiro dispare o agent_reviewer somente leitura (loop Ping-Pong até zerar Blockers/Majors) e grave .git/vibe-review-approved.json; em seguida rode a agent_security nos 10 pilares OWASP e grave .git/vibe-security-approved.json para o HEAD atual.
 ```
 
 ---
 
-## Como testar a trava do `git push` em 10 segundos
+## Como testar a trava dupla do `git push` em 10 segundos
 
-Dentro de qualquer repositório Git com pelo menos 1 commit (sem o carimbo `.git/vibe-security-approved.json`), rode:
+Dentro de qualquer repositório Git com pelo menos 1 commit (sem os carimbos em `.git/`), rode:
 
 ```bash
 node ~/.vibe-loop/security-push-gate.js --git-hook
@@ -274,10 +280,12 @@ node ~/.vibe-loop/security-push-gate.js --git-hook
 
 Saída esperada (exit code `1`, bloqueando o push):
 ```text
-BLOQUEADO PELO SECURITY GATE (vibe-loop-guard): Nenhum carimbo de segurança encontrado para o commit a1b2c3d. Execute a skill agent_security (Tier critico) sobre o git diff...
+BLOQUEADO PELO VIBE-LOOP-GUARD antes do git push:
+- CODE REVIEW GATE: Nenhum carimbo encontrado para o commit a1b2c3d. Execute a skill agent_reviewer...
+- SECURITY GATE: Nenhum carimbo encontrado para o commit a1b2c3d. Execute a skill agent_security...
 ```
 
-Se você fizer um novo commit depois de aprovado, o hash do `HEAD` muda e o script bloqueia novamente até a nova auditoria passar.
+Qualquer novo commit altera o hash do `HEAD` e invalida automaticamente ambos os carimbos até a nova rodada de revisão e segurança passar.
 
 ---
 
